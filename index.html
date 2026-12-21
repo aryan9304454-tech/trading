@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220"><title>Lisa Trade AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo">L</div><div><h1>Lisa Trade AI</h1><p>ON-DEVICE CHART ASSISTANT</p></div></div>
+      <span id="connection" class="status stopped"><i></i> STOPPED</span>
+    </header>
+    <section class="hero">
+      <div><span class="eyebrow">LOCAL ANALYSIS ENGINE</span><h2>Read the chart.<br><em>See the scenarios.</em></h2><p>Screen capture and analysis stay on your phone. No API keys or cloud connection.</p></div>
+      <div class="hero-mark" aria-hidden="true"><span>↗</span><small>LIVE</small></div>
+    </section>
+    <section class="actions card">
+      <div class="section-head"><div><span class="eyebrow">CAPTURE CONTROL</span><h3>Live screen analysis</h3></div><span class="privacy">● PRIVATE · LOCAL</span></div>
+      <p class="muted">Grant overlay permission, then approve Android's screen-capture prompt. Switch to a chart with clear candles.</p>
+      <div class="button-row"><button class="secondary" id="overlayBtn">Allow floating overlay</button><button class="primary" id="startBtn">Start analysis <b>→</b></button></div>
+      <button class="stop" id="stopBtn">Stop screen analysis</button>
+      <p id="message" class="message" role="status">Waiting for permission.</p>
+    </section>
+    <section class="grid metrics">
+      <article class="metric card"><span>DETECTED MARKS</span><strong id="candles">—</strong><small>Visible candle-like regions</small></article>
+      <article class="metric card"><span>MARKET BIAS</span><strong id="trend">—</strong><small>Recent pixel-space trend</small></article>
+      <article class="metric card"><span>RSI · 14</span><strong id="rsi">—</strong><small>Experimental estimate</small></article>
+      <article class="metric card"><span>EMA · 20</span><strong id="ema">—</strong><small>Pixel-space estimate</small></article>
+    </section>
+    <section class="card forecast">
+      <div class="section-head"><div><span class="eyebrow">SCENARIO VIEW</span><h3>Possible next movements</h3></div><span class="tag">ILLUSTRATIVE</span></div>
+      <div class="chart-wrap"><canvas id="projection" aria-label="Illustrative bullish, bearish and sideways scenario paths"></canvas></div>
+      <div class="legend"><span><i class="bull"></i>Bullish</span><span><i class="bear"></i>Bearish</span><span><i class="flat"></i>Sideways</span></div>
+      <p class="disclaimer">These paths are visual scenarios, not calibrated forecasts or trading signals. Current screen-pixel detection does not provide verified OHLC prices.</p>
+    </section>
+    <section class="card details">
+      <div class="section-head"><div><span class="eyebrow">LATEST OUTPUT</span><h3>Analysis details</h3></div><span class="live-dot">● LIVE</span></div>
+      <pre id="analysis">No analysis received yet. Start screen analysis to begin local processing.</pre>
+    </section>
+    <footer><b>Lisa Trade AI</b><span>Offline prototype · No trades are placed</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body></html>
