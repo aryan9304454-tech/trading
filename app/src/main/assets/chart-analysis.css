@@ -1,0 +1,79 @@
+.permission-state {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.permission-state.granted {
+  border-color: #24664f;
+  color: var(--green);
+}
+
+.permission-state.not-granted {
+  border-color: #665735;
+  color: var(--amber);
+}
+
+.calibration-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.calibration-fields label {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.calibration-fields input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: 12px ui-monospace, monospace;
+}
+
+.calibration-button {
+  width: 100%;
+}
+
+.chart-preview[hidden] {
+  display: none;
+}
+
+.chart-image-wrap {
+  position: relative;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #090e18;
+}
+
+.chart-image-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-image-wrap canvas + canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 420px) {
+  .calibration-fields {
+    grid-template-columns: 1fr;
+  }
+}

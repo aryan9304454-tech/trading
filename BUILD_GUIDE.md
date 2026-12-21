@@ -1,14 +1,11 @@
 # Lisa Trade AI — APK Build Guide
 
-This package contains the complete Android Studio project for **Lisa Trade AI** (`com.lisatradeai`, version `0.3.0`, versionCode `3`).
+This repository contains the complete Android Studio project for **Lisa Trade AI** (`com.lisatradeai`, version `0.3.0`, versionCode `3`).
 
 ## Option 1: Build a real APK in the cloud (No Android Studio needed)
-1. Create a new empty repository on GitHub.
-2. Extract this ZIP and push all files (including the hidden `.github/` folder) to the `main` branch.
-3. Open the **Actions** tab in your GitHub repository.
-4. Click the **Build Lisa Trade AI APK** workflow run (it starts automatically on push).
-5. When it finishes (~2 minutes), scroll to **Artifacts** and download the debug `.apk`.
-6. Transfer the `.apk` to your Android device (Android 8.0+) and install it (enable "Install unknown apps" when prompted).
+1. Push the repository to GitHub or open **Actions → Build Lisa Trade AI APK → Run workflow**.
+2. Wait for the build to complete, then open its run and download the `Lisa_Trade_AI-debug-apk` artifact.
+3. Transfer the `.apk` to your Android device (Android 8.0+) and install it (enable "Install unknown apps" when prompted).
 
 ## Option 2: Build locally with Android Studio
 1. Open this extracted folder in Android Studio (Ladybug or newer recommended).
@@ -24,8 +21,9 @@ gradle assembleDebug
 ```
 
 ## Runtime Checklist on Device
-- Grant **Display over other apps** permission.
-- Approve Android's **MediaProjection** screen-capture dialog.
-- Switch to a chart app with clear green/red candles.
-- Stop capture from inside the app or via the persistent notification.
-- Reminder: screen-pixel candle detection is an experimental offline heuristic and does not produce verified OHLC prices or calibrated trading signals.
+- Use **Choose chart image** to analyze a screenshot without overlay permission.
+- For live screen analysis, choose **Set up floating overlay** and enable **Display over other apps** in Android Settings yourself. Then tap **Start live analysis** and approve Android's separate screen-capture prompt.
+- Android, device manufacturers, or administrators may restrict overlay permission. The app does not bypass those controls; selected-image analysis remains available.
+- Enter the chart's visible top and bottom prices before relying on any displayed price levels. The app does not recognize ticker text or read price labels automatically.
+- Stop live capture from inside the app or via the persistent notification.
+- Reminder: pixel-based candle detection is an experimental offline heuristic, not verified OHLC data or a validated forecast. The app has no live market feed, external AI calls, or automatic trading.

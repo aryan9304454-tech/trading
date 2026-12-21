@@ -4,6 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1220"><title>Lisa Trade AI</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="chart-analysis.css">
 </head>
 <body>
   <main class="shell">
@@ -12,21 +13,39 @@
       <span id="connection" class="status stopped"><i></i> STOPPED</span>
     </header>
     <section class="hero">
-      <div><span class="eyebrow">LOCAL ANALYSIS ENGINE</span><h2>Read the chart.<br><em>See the scenarios.</em></h2><p>Screen capture and analysis stay on your phone. No API keys or cloud connection.</p></div>
+      <div><span class="eyebrow">LOCAL ANALYSIS ENGINE</span><h2>Read the chart.<br><em>See the scenarios.</em></h2><p>Screen capture and selected-image analysis stay on your phone. No API keys or cloud connection.</p></div>
       <div class="hero-mark" aria-hidden="true"><span>↗</span><small>LIVE</small></div>
     </section>
     <section class="actions card">
       <div class="section-head"><div><span class="eyebrow">CAPTURE CONTROL</span><h3>Live screen analysis</h3></div><span class="privacy">● PRIVATE · LOCAL</span></div>
-      <p class="muted">Grant overlay permission, then approve Android's screen-capture prompt. Switch to a chart with clear candles.</p>
-      <div class="button-row"><button class="secondary" id="overlayBtn">Allow floating overlay</button><button class="primary" id="startBtn">Start analysis <b>→</b></button></div>
+      <p class="muted">Floating overlays are optional. Android controls this permission and requires you to approve it in Settings; the app cannot grant or bypass it.</p>
+      <div class="button-row"><button class="secondary" id="chooseChartBtn">Choose chart image</button></div>
+      <p class="muted">Or analyze one chart screenshot you select. The app does not read image text; enter the visible price scale below.</p>
+      <div id="overlayPermissionStatus" class="permission-state not-granted" role="status">Checking Android overlay permission…</div>
+      <div class="button-row"><button class="secondary" id="overlayBtn">Set up floating overlay</button><button class="primary" id="startBtn">Start live analysis <b>→</b></button></div>
       <button class="stop" id="stopBtn">Stop screen analysis</button>
       <p id="message" class="message" role="status">Waiting for permission.</p>
+    </section>
+    <section class="card calibration">
+      <div class="section-head"><div><span class="eyebrow">OPTIONAL PRICE AXIS</span><h3>Calibrate chart prices</h3></div><span class="tag">MANUAL</span></div>
+      <p class="muted">Enter the visible top and bottom prices from the chart. Ticker/name OCR and live market feeds are not included.</p>
+      <div class="calibration-fields">
+        <label>Price prefix<input id="pricePrefix" maxlength="4" placeholder="e.g. ₹ or $"></label>
+        <label>Top price<input id="topPrice" type="number" step="any" value="25840"></label>
+        <label>Bottom price<input id="bottomPrice" type="number" step="any" value="25520"></label>
+      </div>
+      <button class="secondary calibration-button" id="applyAxis">Apply axis and re-analyze</button>
     </section>
     <section class="grid metrics">
       <article class="metric card"><span>DETECTED MARKS</span><strong id="candles">—</strong><small>Visible candle-like regions</small></article>
       <article class="metric card"><span>MARKET BIAS</span><strong id="trend">—</strong><small>Recent pixel-space trend</small></article>
       <article class="metric card"><span>RSI · 14</span><strong id="rsi">—</strong><small>Experimental estimate</small></article>
       <article class="metric card"><span>EMA · 20</span><strong id="ema">—</strong><small>Pixel-space estimate</small></article>
+    </section>
+    <section id="chartPreview" class="card chart-preview" hidden>
+      <div class="section-head"><div><span class="eyebrow">ANNOTATED IMAGE</span><h3>Selected chart &amp; scenario levels</h3></div><span class="tag">ILLUSTRATIVE</span></div>
+      <div class="chart-image-wrap"><canvas id="chartImage"></canvas><canvas id="chartImageOverlay"></canvas></div>
+      <p class="disclaimer">Overlay levels are rule-based estimates from detected pixels and your manual axis calibration; they are not validated forecasts or trading instructions.</p>
     </section>
     <section class="card forecast">
       <div class="section-head"><div><span class="eyebrow">SCENARIO VIEW</span><h3>Possible next movements</h3></div><span class="tag">ILLUSTRATIVE</span></div>

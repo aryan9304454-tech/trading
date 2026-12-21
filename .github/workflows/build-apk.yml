@@ -3,7 +3,12 @@ name: Build Lisa Trade AI APK
 on:
   push:
     branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-debug-apk:
