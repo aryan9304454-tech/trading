@@ -13,16 +13,16 @@
       <span id="connection" class="status stopped"><i></i> STOPPED</span>
     </header>
     <section class="hero">
-      <div><span class="eyebrow">LOCAL ANALYSIS ENGINE</span><h2>Read the chart.<br><em>See the scenarios.</em></h2><p>Screen capture and selected-image analysis stay on your phone. No API keys or cloud connection.</p></div>
+      <div><span class="eyebrow">MARKET &amp; CHART ANALYST</span><h2>Read the chart.<br><em>See the scenarios.</em></h2><p>Analyze a selected screenshot privately or fetch public online market candles.</p></div>
       <div class="hero-mark" aria-hidden="true"><span>↗</span><small>LIVE</small></div>
     </section>
     <section class="actions card">
       <div class="section-head"><div><span class="eyebrow">CAPTURE CONTROL</span><h3>Live screen analysis</h3></div><span class="privacy">● PRIVATE · LOCAL</span></div>
-      <p class="muted">Floating overlays are optional. Android controls this permission and requires you to approve it in Settings; the app cannot grant or bypass it.</p>
+      <p class="muted">You do not need overlay permission to analyze a selected image or start screen analysis. Android may block floating overlays on some devices; if so, capture continues and you can return here to read results.</p>
       <div class="button-row"><button class="secondary" id="chooseChartBtn">Choose chart image</button></div>
       <p class="muted">Or analyze one chart screenshot you select. The app does not read image text; enter the visible price scale below.</p>
       <div id="overlayPermissionStatus" class="permission-state not-granted" role="status">Checking Android overlay permission…</div>
-      <div class="button-row"><button class="secondary" id="overlayBtn">Set up floating overlay</button><button class="primary" id="startBtn">Start live analysis <b>→</b></button></div>
+      <div class="button-row"><button class="secondary" id="overlayBtn">Optional: set up floating overlay</button><button class="primary" id="startBtn">Start screen analysis <b>→</b></button></div>
       <button class="stop" id="stopBtn">Stop screen analysis</button>
       <p id="message" class="message" role="status">Waiting for permission.</p>
     </section>
@@ -36,11 +36,33 @@
       </div>
       <button class="secondary calibration-button" id="applyAxis">Apply axis and re-analyze</button>
     </section>
+    <section class="card market-data">
+      <div class="section-head"><div><span class="eyebrow">PUBLIC MARKET DATA</span><h3>Analyze an online ticker</h3></div><span id="marketStatus" class="tag">NOT CONNECTED</span></div>
+      <p class="muted">Yahoo Finance public chart data supports many stocks, ETFs and indices (try <code>^NSEI</code> or <code>RELIANCE.NS</code>). Binance provides crypto spot candles (try <code>BTCUSDT</code>). The ticker you enter is sent to that provider. Feeds can be delayed, rate-limited or unavailable; they are not licensed real-time quotes.</p>
+      <div class="market-fields">
+        <label>Data provider
+          <select id="marketProvider">
+            <option value="yahoo">Yahoo Finance · stocks / indices</option>
+            <option value="binance">Binance · crypto spot</option>
+          </select>
+        </label>
+        <label>Ticker / pair<input id="marketSymbol" maxlength="24" value="^NSEI" placeholder="^NSEI, RELIANCE.NS, AAPL"></label>
+      </div>
+      <button class="primary market-button" id="fetchMarket">Fetch candles &amp; analyze</button>
+      <p id="marketMessage" class="message" role="status">No online request has been made.</p>
+      <p class="disclaimer">This uses public market-data endpoints only. Google Search/Gemini and ChatGPT are not connected; their API services need a secure backend and may have usage charges. No trades are placed.</p>
+    </section>
+    <section id="onlineChartCard" class="card online-chart-card" hidden>
+      <div class="section-head"><div><span class="eyebrow">PROVIDER OHLC CANDLES</span><h3 id="onlineChartTitle">Online price chart</h3></div><span class="tag">PUBLIC DATA</span></div>
+      <div class="online-chart-wrap"><canvas id="marketChart" aria-label="Candlestick chart with rule-based entry, stop, and target levels"></canvas></div>
+      <div class="market-legend"><span><i class="candle-up"></i>Up candle</span><span><i class="candle-down"></i>Down candle</span><span>Blue: entry · Red: stop · Green: targets</span></div>
+    </section>
     <section class="grid metrics">
-      <article class="metric card"><span>DETECTED MARKS</span><strong id="candles">—</strong><small>Visible candle-like regions</small></article>
-      <article class="metric card"><span>MARKET BIAS</span><strong id="trend">—</strong><small>Recent pixel-space trend</small></article>
-      <article class="metric card"><span>RSI · 14</span><strong id="rsi">—</strong><small>Experimental estimate</small></article>
-      <article class="metric card"><span>EMA · 20</span><strong id="ema">—</strong><small>Pixel-space estimate</small></article>
+      <article class="metric card"><span id="candleMetricTitle">DETECTED MARKS</span><strong id="candles">—</strong><small id="candleMetricHint">Visible candle-like regions</small></article>
+      <article class="metric card"><span>MARKET BIAS</span><strong id="trend">—</strong><small id="trendMetricHint">Recent pixel-space trend</small></article>
+      <article class="metric card"><span>RSI · 14</span><strong id="rsi">—</strong><small id="rsiMetricHint">Experimental estimate</small></article>
+      <article class="metric card"><span>EMA · 20</span><strong id="ema">—</strong><small id="emaMetricHint">Pixel-space estimate</small></article>
+      <article id="onlinePriceMetric" class="metric card" hidden><span>LATEST ONLINE PRICE</span><strong id="onlinePrice">—</strong><small>Provider candle close</small></article>
     </section>
     <section id="chartPreview" class="card chart-preview" hidden>
       <div class="section-head"><div><span class="eyebrow">ANNOTATED IMAGE</span><h3>Selected chart &amp; scenario levels</h3></div><span class="tag">ILLUSTRATIVE</span></div>
@@ -57,7 +79,7 @@
       <div class="section-head"><div><span class="eyebrow">LATEST OUTPUT</span><h3>Analysis details</h3></div><span class="live-dot">● LIVE</span></div>
       <pre id="analysis">No analysis received yet. Start screen analysis to begin local processing.</pre>
     </section>
-    <footer><b>Lisa Trade AI</b><span>Offline prototype · No trades are placed</span></footer>
+    <footer><b>Lisa Trade AI</b><span>Local chart analysis · Optional public market data · No trades placed</span></footer>
   </main>
   <script src="app.js"></script>
 </body></html>

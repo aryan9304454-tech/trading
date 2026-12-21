@@ -15,9 +15,9 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Handler
 import android.os.HandlerThread
+import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowManager
-import android.widget.Toast
 import java.nio.ByteBuffer
 
 class CaptureService : Service() {
@@ -26,9 +26,12 @@ class CaptureService : Service() {
         const val EXTRA_RESULT_DATA = "result_data"
         const val ACTION_ANALYSIS = "com.lisatradeai.ANALYSIS"
         const val EXTRA_SUMMARY = "summary"
+        const val OVERLAY_STATUS_PREFIX = "OVERLAY_STATUS:"
         private const val CHANNEL = "lisa_capture"
         private const val NOTIFICATION_ID = 77
         @Volatile var isRunning: Boolean = false
+            private set
+        @Volatile var latestSummary: String? = null
             private set
     }
     private var projection: MediaProjection? = null
@@ -93,12 +96,12 @@ class CaptureService : Service() {
                 val cropped = Bitmap.createBitmap(bitmap, 0, 0, width, height)
                 val result = MarketAnalysis.analyze(MarketAnalysis.detectCandles(cropped))
                 overlay?.update(result)
-                sendBroadcast(Intent(ACTION_ANALYSIS).setPackage(packageName).putExtra(EXTRA_SUMMARY, MarketAnalysis.format(result)))
+                publishSummary(MarketAnalysis.format(result))
                 bitmap.recycle()
                 cropped.recycle()
                 lastAnalysisAt = now
             } catch (_: Exception) {
-                sendBroadcast(Intent(ACTION_ANALYSIS).setPackage(packageName).putExtra(EXTRA_SUMMARY, "Frame received; chart pixels could not be analyzed."))
+                publishSummary("Frame received; chart pixels could not be analyzed.")
             } finally { image.close() }
         }, Handler(analysisThread!!.looper))
         virtualDisplay = projection?.createVirtualDisplay(
@@ -108,6 +111,10 @@ class CaptureService : Service() {
     }
 
     private fun showOverlay() {
+        if (!Settings.canDrawOverlays(this)) {
+            publishOverlayStatus("Floating overlay is unavailable or blocked. Screen analysis continues; return to Lisa Trade AI to view results.")
+            return
+        }
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         overlay = AnalysisOverlay(this, windowManager!!)
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -117,7 +124,28 @@ class CaptureService : Service() {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START; x = 0; y = 0 }
-        try { windowManager?.addView(overlay, params) } catch (_: Exception) {}
+        try {
+            windowManager?.addView(overlay, params)
+        } catch (_: SecurityException) {
+            overlay = null
+            publishOverlayStatus("Android blocked the floating overlay. Screen analysis continues; return to Lisa Trade AI to view results.")
+        } catch (_: WindowManager.BadTokenException) {
+            overlay = null
+            publishOverlayStatus("Android could not display the floating overlay. Screen analysis continues in the app.")
+        }
+    }
+
+    private fun publishSummary(summary: String) {
+        latestSummary = summary
+        sendBroadcast(Intent(ACTION_ANALYSIS).setPackage(packageName).putExtra(EXTRA_SUMMARY, summary))
+    }
+
+    private fun publishOverlayStatus(status: String) {
+        sendBroadcast(
+            Intent(ACTION_ANALYSIS)
+                .setPackage(packageName)
+                .putExtra(EXTRA_SUMMARY, "$OVERLAY_STATUS_PREFIX$status")
+        )
     }
 
     private fun notification(): Notification {

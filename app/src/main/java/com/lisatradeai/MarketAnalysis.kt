@@ -155,9 +155,22 @@ object MarketAnalysis {
         return values.drop(1).fold(values.first()) { e, v -> alpha * v + (1 - alpha) * e }
     }
 
-    fun analyze(c: List<Candle>): AnalysisResult {
+    fun analyze(c: List<Candle>): AnalysisResult = analyze(c, priceAxis)
+
+    fun analyzeMarket(candles: List<Candle>, currency: String): AnalysisResult {
+        val prefix = when (currency.uppercase()) {
+            "USD", "USDT", "USDC", "BUSD", "FDUSD" -> "$"
+            "INR" -> "₹"
+            "EUR" -> "€"
+            "GBP" -> "£"
+            "JPY" -> "¥"
+            else -> "$currency "
+        }
+        return analyze(candles, PriceAxis(1.0, 0.0, prefix))
+    }
+
+    private fun analyze(c: List<Candle>, axis: PriceAxis?): AnalysisResult {
         val ind = calculate(c)
-        val axis = priceAxis
         val calibrated = axis != null && axis.topPrice > axis.bottomPrice
         val unit = if (calibrated && axis != null) axis.symbol else "px"
         if (c.size < 8) {
@@ -243,9 +256,21 @@ object MarketAnalysis {
             append("TP1 (1:1.5): ${formatLevel(tp.target1, tp.calibrated, tp.unit)} | TP2 (1:2.5): ${formatLevel(tp.target2, tp.calibrated, tp.unit)}\n")
             append("Support: ${formatLevel(tp.support, tp.calibrated, tp.unit)} | Resistance: ${formatLevel(tp.resistance, tp.calibrated, tp.unit)}\n")
         }
-        append("Candle-like marks: ${r.candles} | Trend: ${r.trend}\n")
-        append("EMA20: ${r.indicators.ema20?.let { "%.2f".format(it) } ?: "—"} | RSI14: ${r.indicators.rsi14?.let { "%.1f".format(it) } ?: "—"}\n")
-        append("MACD: ${r.indicators.macd?.let { "%.2f".format(it) } ?: "—"} | ATR14: ${r.indicators.atr14?.let { "%.2f".format(it) } ?: "—"}\n")
+        append("Candle-like marks: ${r.candles}\nTrend: ${r.trend}\n")
+        append("EMA20: ${r.indicators.ema20?.let { "%.2f".format(it) } ?: "—"}\n")
+        append("RSI14: ${r.indicators.rsi14?.let { "%.1f".format(it) } ?: "—"}\n")
+        append("MACD: ${r.indicators.macd?.let { "%.2f".format(it) } ?: "—"}\n")
+        append("ATR14: ${r.indicators.atr14?.let { "%.2f".format(it) } ?: "—"}\n")
         append(r.note)
+    }
+
+    fun formatMarket(r: AnalysisResult, snapshot: MarketSnapshot): String = buildString {
+        append("Lisa Trade AI • ONLINE MARKET DATA\n")
+        append("Source: ${snapshot.provider}\n")
+        append("Symbol: ${snapshot.symbol}\n")
+        append("Latest candle: ${snapshot.latestCandleTime}\n")
+        append("Latest price: ${formatLevel(snapshot.latestPrice, true, r.tradePlan?.unit ?: snapshot.currency)}\n")
+        append(format(r).substringAfter('\n').substringBeforeLast('\n'))
+        append("\nIndicators and rule-based scenario levels use provider OHLC candles. Public feeds may be delayed or incomplete; these are not validated forecasts or financial advice.")
     }
 }

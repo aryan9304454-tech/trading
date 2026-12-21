@@ -36,7 +36,15 @@ class MainActivity : Activity() {
     private val analysisReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val summary = intent?.getStringExtra(CaptureService.EXTRA_SUMMARY) ?: "No analysis received."
-            webView.evaluateJavascript("window.LisaDashboard && window.LisaDashboard.onAnalysis(${org.json.JSONObject.quote(summary)});", null)
+            if (summary.startsWith(CaptureService.OVERLAY_STATUS_PREFIX)) {
+                val status = summary.removePrefix(CaptureService.OVERLAY_STATUS_PREFIX)
+                webView.evaluateJavascript(
+                    "window.LisaDashboard && window.LisaDashboard.onOverlayStatus(${org.json.JSONObject.quote(status)});",
+                    null
+                )
+            } else {
+                webView.evaluateJavascript("window.LisaDashboard && window.LisaDashboard.onAnalysis(${org.json.JSONObject.quote(summary)});", null)
+            }
         }
     }
 
@@ -56,11 +64,6 @@ class MainActivity : Activity() {
         @JavascriptInterface fun hasOverlayPermission(): Boolean = Settings.canDrawOverlays(this@MainActivity)
         @JavascriptInterface fun startCapture() {
             runOnUiThread {
-                if (!Settings.canDrawOverlays(this@MainActivity)) {
-                    webView.evaluateJavascript("window.LisaDashboard && window.LisaDashboard.onOverlayPermissionState(false);", null)
-                    requestOverlayPermission()
-                    return@runOnUiThread
-                }
                 val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                 startActivityForResult(manager.createScreenCaptureIntent(), captureRequest)
             }
@@ -90,6 +93,58 @@ class MainActivity : Activity() {
                 runOnUiThread { showAnalysisMessage("Choose a chart image before recalibrating.") }
             } else {
                 analyzeChartImage(uri)
+            }
+        }
+        @JavascriptInterface fun analyzeOnlineMarket(provider: String, symbol: String) {
+            runOnUiThread {
+                webView.evaluateJavascript(
+                    "window.LisaDashboard && window.LisaDashboard.onMarketLoading(${org.json.JSONObject.quote(symbol)});",
+                    null
+                )
+            }
+            imageAnalysisExecutor.execute {
+                try {
+                    val snapshot = MarketDataClient.fetch(provider, symbol)
+                    val result = MarketAnalysis.analyzeMarket(snapshot.candles, snapshot.currency)
+                    val bars = org.json.JSONArray()
+                    snapshot.candles.forEach { candle ->
+                        bars.put(
+                            org.json.JSONArray()
+                                .put(candle.open)
+                                .put(candle.high)
+                                .put(candle.low)
+                                .put(candle.close)
+                        )
+                    }
+                    val summary = MarketAnalysis.formatMarket(result, snapshot)
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.LisaDashboard && window.LisaDashboard.onMarketAnalysis(${org.json.JSONObject.quote(summary)}, ${org.json.JSONObject.quote(snapshot.symbol)}, ${org.json.JSONObject.quote(snapshot.provider)}, $bars);",
+                            null
+                        )
+                    }
+                } catch (error: IllegalArgumentException) {
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.LisaDashboard && window.LisaDashboard.onMarketError(${org.json.JSONObject.quote(error.message ?: "Check the market and ticker inputs.")});",
+                            null
+                        )
+                    }
+                } catch (error: IOException) {
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.LisaDashboard && window.LisaDashboard.onMarketError(${org.json.JSONObject.quote(error.message ?: "Market data could not be loaded.")});",
+                            null
+                        )
+                    }
+                } catch (error: SecurityException) {
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.LisaDashboard && window.LisaDashboard.onMarketError(${org.json.JSONObject.quote("Network access was blocked by Android or device policy.")});",
+                            null
+                        )
+                    }
+                }
             }
         }
         @JavascriptInterface fun isCaptureActive(): Boolean = CaptureService.isRunning
@@ -135,7 +190,21 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (::webView.isInitialized) webView.post { updateOverlayPermissionState() }
+        if (::webView.isInitialized) webView.post {
+            updateOverlayPermissionState()
+            webView.evaluateJavascript(
+                "window.LisaDashboard && window.LisaDashboard.onCaptureState(${CaptureService.isRunning});",
+                null
+            )
+            if (CaptureService.isRunning) {
+                CaptureService.latestSummary?.let { summary ->
+                    webView.evaluateJavascript(
+                        "window.LisaDashboard && window.LisaDashboard.onAnalysis(${org.json.JSONObject.quote(summary)});",
+                        null
+                    )
+                }
+            }
+        }
     }
 
     private fun updateOverlayPermissionState() {
